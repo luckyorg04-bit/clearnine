@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop stop-color="#3b075f"/><stop offset=".55" stop-color="#170044"/><stop offset="1" stop-color="#080020"/></radialGradient>
+ <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ff9bad"/><stop offset=".55" stop-color="#ff3e83"/><stop offset="1" stop-color="#d90058"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff56a"/><stop offset=".58" stop-color="#ffb900"/><stop offset="1" stop-color="#ff6500"/></linearGradient>
+ <linearGradient id="purple" x2="0" y2="1"><stop stop-color="#e18aff"/><stop offset=".55" stop-color="#a82cff"/><stop offset="1" stop-color="#6200d7"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="13"/></filter>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="80" fill="url(#bg)"/>
+<g opacity=".22" fill="#8b19e8"><rect x="50" y="55" width="62" height="62" rx="17" transform="rotate(-18 81 86)"/><rect x="405" y="56" width="62" height="62" rx="17" transform="rotate(18 436 87)"/><rect x="35" y="372" width="62" height="62" rx="17" transform="rotate(-18 66 403)"/><rect x="412" y="380" width="62" height="62" rx="17" transform="rotate(18 443 411)"/></g>
+<ellipse cx="350" cy="268" rx="118" ry="105" fill="#ffb000" opacity=".23" filter="url(#glow)"/>
+<g filter="url(#shadow)">
+ <rect x="92" y="102" width="104" height="104" rx="24" fill="url(#pink)"/>
+ <rect x="204" y="102" width="104" height="104" rx="24" fill="url(#gold)"/>
+ <rect x="316" y="102" width="104" height="104" rx="24" fill="url(#purple)"/>
+ <rect x="92" y="214" width="104" height="104" rx="24" fill="url(#pink)"/>
+ <rect x="204" y="214" width="104" height="104" rx="24" fill="url(#pink)"/>
+ <g transform="rotate(12 368 266)"><rect x="316" y="214" width="104" height="104" rx="24" fill="url(#gold)"/></g>
+ <rect x="92" y="326" width="104" height="104" rx="24" fill="url(#purple)"/>
+ <rect x="204" y="326" width="104" height="104" rx="24" fill="url(#pink)"/>
+ <rect x="316" y="326" width="104" height="104" rx="24" fill="url(#purple)"/>
+</g>
+<g fill="none" stroke="#ffd16c" stroke-width="8" opacity=".45"><path d="M390 215 Q475 245 440 330"/><path d="M406 230 Q466 265 426 350"/></g>
+</svg>
