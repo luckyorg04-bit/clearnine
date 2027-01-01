@@ -161,7 +161,7 @@ export function renderHome(
       : 'Relaxing game';
   const continueBtn = continueInfo
     ? `<button type="button" class="menu-btn continue" id="btn-continue">
-          <span class="menu-title">Continue</span>
+          <span class="menu-title">RESUME GAME</span>
           <span class="menu-meta">${continueInfo.expert ? 'Expert · ' : ''}${modeLabel(continueInfo.mode)} · ${continueInfo.score} points so far</span>
         </button>`
     : '';
@@ -197,26 +197,42 @@ export function renderHome(
         <span class="float-block fb5"></span>
       </div>
       <div class="home-content">
-        <div class="home-hero">
-          <img class="home-logo" src="./puzzora-icon.svg" alt="Puzzora" width="160" height="160" />
-          <h1 class="home-title">Puzzora</h1>
+        <header class="home-hero">
+          <div class="home-brand-lockup">
+            <img class="home-logo" src="./puzzora-icon.svg" alt="Puzzora" width="160" height="160" />
+            <div class="home-brand-copy">
+              <span class="home-kicker">THE BLOCK PUZZLE EXPERIENCE</span>
+              <h1 class="home-title">Puzzora</h1>
+              <p class="home-sub">THINK. FIT. CLEAR.</p>
+            </div>
+          </div>
           <div class="home-title-rule" aria-hidden="true"></div>
-          <p class="home-sub">Simple. Calm. No ads.</p>
+          <div class="home-live-row">
+            <span class="home-live-dot" aria-hidden="true"></span>
+            <span>CALM MODE</span>
+            <span class="home-live-separator">•</span>
+            <span>NO ADS</span>
+            ${expertBadge}
+          </div>
           <p class="home-dayline" title="${escapeHtml(dayLine)}">${escapeHtml(dayLine)}</p>
           ${seasonLine ? `<p class="home-season">${seasonLine}</p>` : ''}
-          ${expertBadge}
-        </div>
+        </header>
+
+        <button type="button" class="menu-btn primary" id="btn-classic">
+          <span class="menu-action-kicker">YOUR NEXT BEST MOVE</span>
+          <span class="menu-title">PLAY NOW <span aria-hidden="true">↗</span></span>
+          <span class="menu-meta">${playLine} · Best ${classicBest}</span>
+        </button>
 
         ${continueBtn}
 
-        <button type="button" class="menu-btn primary" id="btn-classic">
-          <span class="menu-title">Play</span>
-          <span class="menu-meta">${playLine} · Best: ${classicBest}</span>
-        </button>
-
-        <button type="button" class="menu-btn" id="btn-daily" title="${escapeHtml(daily.meta)} · Best: ${dailyBest}">
-          <span class="menu-title">${expert ? 'Expert Daily' : 'Today’s Puzzle'}</span>
-          <span class="menu-meta">${escapeHtml(daily.meta)} · Best: ${dailyBest}</span>
+        <button type="button" class="menu-btn daily-feature" id="btn-daily" title="${escapeHtml(daily.meta)} · Best: ${dailyBest}">
+          <span class="daily-icon" aria-hidden="true">✦</span>
+          <span class="daily-copy">
+            <span class="menu-title">${expert ? 'Expert Daily' : 'Today’s Puzzle'}</span>
+            <span class="menu-meta">${escapeHtml(daily.meta)} · Best: ${dailyBest}</span>
+          </span>
+          <span class="daily-arrow" aria-hidden="true">›</span>
         </button>
 
         ${expertModes}
