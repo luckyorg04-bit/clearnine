@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.clearnine.puzzle',
-  appName: 'ClearNine',
+  appId: 'com.ghostgroup.puzzora',
+  appName: 'Puzzora',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
