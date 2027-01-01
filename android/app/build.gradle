@@ -7,18 +7,16 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.clearnine.puzzle"
+    namespace = "com.ghostgroup.puzzora"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.clearnine.puzzle"
+        applicationId "com.ghostgroup.puzzora"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 43
         versionName "1.15.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
-             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
-             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
@@ -61,7 +59,6 @@ dependencies {
     implementation project(':capacitor-cordova-android-plugins')
 }
 
-// A release APK without the keystore would be unsigned and could not update an installed copy.
 gradle.taskGraph.whenReady { graph ->
     def buildingRelease = graph.allTasks.any { it.project == project && it.name in ['assembleRelease', 'bundleRelease', 'packageRelease'] }
     if (buildingRelease && !keystorePropertiesFile.exists()) {
