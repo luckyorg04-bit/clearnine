@@ -43,7 +43,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ApkInstallerPlugin extends Plugin {
 
     private static final String TAG = "ApkInstaller";
-    private static final String FILE_NAME = "ClearNine-update.apk";
+    private static final String FILE_NAME = "Puzzora-update.apk";
     private static final String USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
     private static final int MAX_REDIRECTS = 8;
@@ -54,7 +54,7 @@ public class ApkInstallerPlugin extends Plugin {
     /** Far above any real ClearNine APK. Stops a wrong or hostile asset from filling storage. */
     private static final long MAX_APK_BYTES = 150L * 1024 * 1024;
     /** Updates are only ever fetched from the release assets of this project. */
-    private static final String RELEASE_ASSET_PREFIX = "https://github.com/fefsf/clearnine/releases/download/";
+    private static final String RELEASE_ASSET_PREFIX = "https://github.com/luckyorg04-bit/clearnine/releases/download/";
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     /** Each download gets a number; cancel marks every download up to the newest as cancelled. */
@@ -109,7 +109,7 @@ public class ApkInstallerPlugin extends Plugin {
             return;
         }
         if (!isAllowedUrl(url) || !isReleaseAssetUrl(url)) {
-            resolveFailed(call, "Update URL is not a ClearNine release");
+            resolveFailed(call, "Update URL is not a Puzzora release");
             return;
         }
 
@@ -157,7 +157,7 @@ public class ApkInstallerPlugin extends Plugin {
                     //noinspection ResultOfMethodCallIgnored
                     dest.delete();
                 }
-                resolveFailed(call, "Downloaded file is not a ClearNine update");
+                resolveFailed(call, "Downloaded file is not a Puzzora update");
                 return;
             }
             new Handler(Looper.getMainLooper()).post(() -> installApk(call, dest));
