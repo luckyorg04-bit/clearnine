@@ -341,3 +341,8 @@ Original game and artwork. **Not affiliated with** any commercial block-puzzle t
   <strong>ClearNine</strong> — Simple. Calm. No ads.<br />
   <a href="https://github.com/fefsf/clearnine/releases/latest">Download the APK</a>
 </p>
+
+
+## Puzzora Android build
+
+The `rebrand/puzzora` branch builds a debug APK with GitHub Actions on every push. Download the `Puzzora-Android-APK` artifact from the Actions run.
