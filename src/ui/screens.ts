@@ -198,7 +198,7 @@ export function renderHome(
       </div>
       <div class="home-content">
         <div class="home-hero">
-          <img class="home-logo" src="./clearnine-logo.webp" alt="Puzzora" width="160" height="160" />
+          <img class="home-logo" src="./puzzora-icon.svg" alt="Puzzora" width="160" height="160" />
           <h1 class="home-title">Puzzora</h1>
           <div class="home-title-rule" aria-hidden="true"></div>
           <p class="home-sub">Simple. Calm. No ads.</p>
