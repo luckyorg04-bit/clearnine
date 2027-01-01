@@ -1,7 +1,7 @@
 import { writeLocal } from './storage';
 import { APP_VERSION } from './version';
 
-const RELEASES_URL = 'https://api.github.com/repos/fefsf/clearnine/releases/latest';
+const RELEASES_URL = 'https://api.github.com/repos/luckyorg04-bit/clearnine/releases/latest';
 const SNOOZE_MS = 24 * 60 * 60 * 1000;
 const STORAGE_SKIPPED = 'clearnine-update-skipped';
 const STORAGE_SNOOZE = 'clearnine-update-snooze';
@@ -151,7 +151,7 @@ export async function fetchLatestRelease(): Promise<UpdateInfo | null> {
     version: tag.replace(/^v/i, ''),
     tag,
     name: data.name?.trim() || tag,
-    releaseUrl: data.html_url || 'https://github.com/fefsf/clearnine/releases/latest',
+    releaseUrl: data.html_url || 'https://github.com/luckyorg04-bit/clearnine/releases/latest',
     apkUrl: apk?.browser_download_url ?? null,
     notes: (data.body ?? '').trim(),
   };
