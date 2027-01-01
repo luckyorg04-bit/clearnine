@@ -198,8 +198,8 @@ export function renderHome(
       </div>
       <div class="home-content">
         <div class="home-hero">
-          <img class="home-logo" src="./clearnine-logo.webp" alt="ClearNine" width="160" height="160" />
-          <h1 class="home-title">ClearNine</h1>
+          <img class="home-logo" src="./clearnine-logo.webp" alt="Puzzora" width="160" height="160" />
+          <h1 class="home-title">Puzzora</h1>
           <div class="home-title-rule" aria-hidden="true"></div>
           <p class="home-sub">Simple. Calm. No ads.</p>
           <p class="home-dayline" title="${escapeHtml(dayLine)}">${escapeHtml(dayLine)}</p>
@@ -315,7 +315,7 @@ export function renderHowTo(root: HTMLElement, h: ScreenHandlers, expert = false
   const weekMandate = getWeeklyMandate(weekKey());
   if (expert) {
     renderPanel(root, h, 'Expert Mode', `
-        <p class="panel-lead">A full guide to the harder ClearNine.</p>
+        <p class="panel-lead">A full guide to the harder Puzzora.</p>
         <div class="panel-body howto-body">
           <section class="howto-section">
             <h3 class="howto-h">What is Expert Mode?</h3>
