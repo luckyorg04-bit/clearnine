@@ -12,6 +12,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout Puzzora
         uses: actions/checkout@v4
@@ -29,25 +30,43 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Install web dependencies
-        run: npm install
+      - name: Install locked web dependencies
+        run: npm ci
 
-      - name: Build web app
+      - name: Run game and regression tests
+        run: npm test
+
+      - name: Typecheck and build web app
         run: npm run build
+
+      - name: Verify Capacitor web bundle
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
 
       - name: Sync Capacitor Android
         run: npx cap sync android
+
+      - name: Verify launcher activity and application identity
+        run: |
+          grep -q 'android:name="com.clearnine.puzzle.MainActivity"' android/app/src/main/AndroidManifest.xml
+          grep -q 'applicationId "com.ghostgroup.puzzora"' android/app/build.gradle
+          grep -q "appName: 'Puzzora'" capacitor.config.ts
 
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon --stacktrace clean assembleDebug
 
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Puzzora-debug.apk
+      - name: Verify APK archive
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -t "$APK"
+          cp "$APK" Puzzora-debug.apk
 
-      - name: Upload APK artifact
+      - name: Upload verified APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Puzzora-Android-APK
