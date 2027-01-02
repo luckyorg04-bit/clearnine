@@ -1449,10 +1449,10 @@ function hideGameOver(): void {
 }
 
 async function shareRunScore(): Promise<void> {
-  const text = `ClearNine ${modeTitle()}: ${game.score} points${game.expert ? ' · Expert' : ''} · v${APP_VERSION}`;
+  const text = `Puzzora ${modeTitle()}: ${game.score} points${game.expert ? ' · Expert' : ''} · v${APP_VERSION}`;
   try {
     if (navigator.share) {
-      await navigator.share({ title: 'ClearNine', text });
+      await navigator.share({ title: 'Puzzora', text });
       return;
     }
   } catch {
@@ -2116,10 +2116,10 @@ async function openUpdateDownload(info: UpdateInfo): Promise<void> {
       return;
     }
     if (result.status === 'need-permission') {
-      showToast('Allow ClearNine to install apps, then tap Download again');
+      showToast('Allow Puzzora to install apps, then tap Download again');
     } else if (result.status === 'ok') {
       snoozeVersion(info.version);
-      showToast('Tap Install, then open ClearNine again');
+      showToast('Tap Install, then open Puzzora again');
     } else {
       showToast(result.message || 'Download failed — opening GitHub');
       await openGithubRelease(info.releaseUrl);
