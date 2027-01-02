@@ -22,16 +22,6 @@ import { readDailyGoalCounters } from '../game/game';
 import { todayKey } from '../game/rng';
 import { APP_VERSION } from '../app/version';
 import type { BoardRow, BoardTab } from '../app/leaderboard';
-import {
-  applyBackup,
-  BACKUP_PROFILE_KEY,
-  backupSummary,
-  buildBackup,
-  formatBackupSummary,
-  MAX_BACKUP_CHARS,
-  parseBackup,
-  serializeBackup,
-} from '../app/backup';
 
 export { APP_VERSION };
 export type ContinueInfo = { mode: GameMode; score: number; expert?: boolean };
@@ -645,7 +635,6 @@ export function renderSettings(root: HTMLElement, profile: Profile, h: ScreenHan
           <ul class="expert-feature-list">${features}</ul>
           <p class="expert-note">Turn Expert Mode off anytime — Play and Daily go back to the original calm rules.</p>
         </details>
-        ${settingsRow('btn-check-update', 'Check for updates', 'GitHub releases')}
         ${settingsRow('btn-show-tips', 'Show tips again', 'How to play')}
         ${settingsRow('btn-toggle-board', 'Join the Leaderboard', profile.leaderboardOn ? 'On' : 'Off', 'board-state', profile.leaderboardOn ? 'expert-on' : '')}
         <label class="settings-name">
@@ -655,11 +644,7 @@ export function renderSettings(root: HTMLElement, profile: Profile, h: ScreenHan
             value="${escapeHtml(profile.leaderboardName)}" />
         </label>
         <p class="settings-name-hint">Optional. Play stays on your phone. The leaderboard only gets a name and score if this is On.</p>
-        <p class="settings-backup-label">Backup</p>
-        ${settingsRow('btn-export-backup', 'Export progress', 'Save a copy')}
-        ${settingsRow('btn-import-backup', 'Import progress', 'Restore a copy')}
-        <p class="settings-name-hint">A copy stays on this device. Nothing is uploaded.</p>
-        <p class="settings-version">ClearNine v${APP_VERSION}</p>
+        <p class="settings-version">Puzzora v${APP_VERSION}</p>
       </div>`);
   root.querySelector('#btn-toggle-sound')!.addEventListener('click', () => {
     h.onToggleMute();
@@ -677,7 +662,6 @@ export function renderSettings(root: HTMLElement, profile: Profile, h: ScreenHan
   root.querySelector('#btn-open-themes')!.addEventListener('click', h.onThemes);
   root.querySelector('#btn-toggle-seasonal')!.addEventListener('click', h.onToggleSeasonal);
   root.querySelector('#btn-toggle-blocks')!.addEventListener('click', h.onToggleBlockStyle);
-  root.querySelector('#btn-check-update')!.addEventListener('click', h.onCheckUpdate);
   root.querySelector('#btn-show-tips')!.addEventListener('click', h.onShowTips);
   root.querySelector('#btn-toggle-board')!.addEventListener('click', () => {
     h.onToggleLeaderboard();
@@ -690,8 +674,6 @@ export function renderSettings(root: HTMLElement, profile: Profile, h: ScreenHan
   nameInput?.addEventListener('change', () => {
     h.onSaveLeaderboardName(nameInput.value);
   });
-  root.querySelector('#btn-export-backup')!.addEventListener('click', () => void exportProgress());
-  root.querySelector('#btn-import-backup')!.addEventListener('click', openImportDialog);
 }
 
 const BOARD_TABS: { id: BoardTab; label: string }[] = [
@@ -789,7 +771,7 @@ export function showHoldCoach(onDone: () => void): void {
 export function showTutorial(onDone: () => void): void {
   const wrap = openDialog('tutorial-overlay', `
     <div class="dialog tutorial-dialog" role="dialog" aria-modal="true">
-      <h2>Welcome to ClearNine</h2>
+      <h2>Welcome to Puzzora</h2>
       <ol class="tutorial-steps">
         <li><strong>Drag</strong> a piece from the tray onto the board.</li>
         <li><strong>Clear</strong> full rows, columns, or 3×3 boxes.</li>
@@ -810,8 +792,8 @@ export function showSplash(onDone: () => void): void {
   const el = document.createElement('div');
   el.className = 'splash';
   el.innerHTML = `
-    <img class="splash-logo" src="./clearnine-logo.webp" alt="" width="120" height="120" />
-    <div class="splash-title">ClearNine</div>
+    <img class="splash-logo" src="./puzzora-icon.svg" alt="Puzzora" width="120" height="120" />
+    <div class="splash-title">Puzzora</div>
     <div class="splash-sub">Simple. Calm. No ads.</div>`;
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
@@ -902,9 +884,9 @@ export function askUpdateAvailable(opts: {
   return askChoice(`
     <div class="dialog" role="alertdialog" aria-modal="true">
       <h2>Update available</h2>
-      <p class="confirm-msg"><strong>ClearNine v${escapeHtml(opts.version)}</strong> is out (you have v${APP_VERSION}).</p>
+      <p class="confirm-msg"><strong>Puzzora v${escapeHtml(opts.version)}</strong> is out (you have v${APP_VERSION}).</p>
       ${note}
-      <p class="confirm-msg">Download APK installs from inside ClearNine. Open GitHub uses the release page in your browser — use that if a download ever stalls.</p>
+      <p class="confirm-msg">Download APK installs from inside Puzzora. Open GitHub uses the release page in your browser — use that if a download ever stalls.</p>
       <button type="button" class="primary-btn" id="update-download" data-choice="download">Download APK</button>
       <button type="button" class="secondary-btn" id="update-github" data-choice="github">Open GitHub</button>
       <button type="button" class="secondary-btn" id="update-later" data-choice="later" data-back>Remind me later</button>
@@ -974,158 +956,4 @@ function formatMb(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function closeBackupDialogs(): void {
-  document.querySelectorAll('.backup-overlay').forEach((el) => el.remove());
-}
 
-function backupFileName(now = new Date()): string {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `ClearNine-backup-${y}-${m}-${d}.json`;
-}
-
-async function copyBackupText(text: string): Promise<boolean> {
-  try {
-    if (!navigator.clipboard?.writeText) return false;
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Web Share with a File when the WebView supports it. Cancel stays quiet. */
-async function shareBackupFile(text: string): Promise<'shared' | 'cancelled' | 'unavailable'> {
-  if (typeof navigator.share !== 'function') return 'unavailable';
-  try {
-    const file = new File([text], backupFileName(), { type: 'application/json' });
-    const payload: ShareData = { files: [file], title: 'ClearNine backup' };
-    if (typeof navigator.canShare === 'function' && !navigator.canShare(payload)) {
-      return 'unavailable';
-    }
-    await navigator.share(payload);
-    return 'shared';
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') return 'cancelled';
-    return 'unavailable';
-  }
-}
-
-function showBackupCopyDialog(text: string): void {
-  closeBackupDialogs();
-  const wrap = openDialog('confirm-overlay backup-overlay', `
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="backup-copy-title">
-      <h2 id="backup-copy-title">Copy your backup</h2>
-      <p class="confirm-msg">Press and hold the text to copy it.</p>
-      <textarea class="backup-text" id="backup-copy-text" readonly spellcheck="false" aria-label="Backup text"></textarea>
-      <button type="button" class="primary-btn" id="backup-copy-btn">Copy</button>
-      <button type="button" class="secondary-btn" id="backup-copy-close" data-back>Close</button>
-    </div>`);
-  const area = wrap.querySelector<HTMLTextAreaElement>('#backup-copy-text')!;
-  area.value = text;
-  const close = () => wrap.remove();
-  wrap.querySelector('#backup-copy-close')!.addEventListener('click', close);
-  wrap.querySelector('#backup-copy-btn')!.addEventListener('click', () => {
-    void (async () => {
-      if (await copyBackupText(text)) {
-        close();
-        showToast('Backup copied. Paste it somewhere safe.');
-        return;
-      }
-      area.focus();
-      area.select();
-      showToast('Press and hold the text to copy.');
-    })();
-  });
-}
-
-async function confirmAndApply(text: string, close: () => void): Promise<void> {
-  const parsed = parseBackup(text);
-  if (!parsed.ok) {
-    showToast(parsed.error);
-    return;
-  }
-  const line = formatBackupSummary(backupSummary(parsed.backup));
-  close();
-  const yes = await askConfirm(`This replaces your current progress on this device. ${line}`);
-  if (!yes) return;
-  const applied = applyBackup(parsed.backup);
-  if (!applied.ok) {
-    showToast(applied.error);
-    return;
-  }
-  showToast('Progress restored.');
-  // Block input until reload so a Settings toggle cannot write the old in-memory
-  // profile over the restored one.
-  const shield = document.createElement('div');
-  shield.setAttribute('aria-hidden', 'true');
-  shield.style.cssText = 'position:fixed;inset:0;z-index:99999;background:transparent;';
-  document.body.appendChild(shield);
-  window.setTimeout(() => window.location.reload(), 700);
-}
-
-async function importFromFile(file: File, close: () => void): Promise<void> {
-  if (file.size > MAX_BACKUP_CHARS) {
-    showToast('That backup is too large.');
-    return;
-  }
-  try {
-    await confirmAndApply(await file.text(), close);
-  } catch {
-    showToast('That backup could not be read.');
-  }
-}
-
-function openImportDialog(): void {
-  closeBackupDialogs();
-  const wrap = openDialog('confirm-overlay backup-overlay', `
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="backup-import-title">
-      <h2 id="backup-import-title">Import progress</h2>
-      <p class="confirm-msg">Choose a file, or paste the backup text.</p>
-      <button type="button" class="secondary-btn" id="backup-choose">Choose a file</button>
-      <input class="backup-file-input" id="backup-file" type="file" accept=".json,application/json" />
-      <textarea class="backup-text" id="backup-paste" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste backup here" aria-label="Pasted backup"></textarea>
-      <button type="button" class="primary-btn" id="backup-restore">Restore</button>
-      <button type="button" class="secondary-btn" id="backup-cancel" data-back>Cancel</button>
-    </div>`);
-  const close = () => wrap.remove();
-  wrap.querySelector('#backup-cancel')!.addEventListener('click', close);
-  const input = wrap.querySelector<HTMLInputElement>('#backup-file')!;
-  wrap.querySelector('#backup-choose')!.addEventListener('click', () => input.click());
-  input.addEventListener('change', () => {
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-    void importFromFile(file, close);
-  });
-  const paste = wrap.querySelector<HTMLTextAreaElement>('#backup-paste')!;
-  wrap.querySelector('#backup-restore')!.addEventListener('click', () => {
-    const text = paste.value.trim();
-    if (!text) {
-      showToast('Paste a backup first.');
-      return;
-    }
-    void confirmAndApply(text, close);
-  });
-}
-
-async function exportProgress(): Promise<void> {
-  try {
-    const backup = buildBackup();
-    if (backup.data[BACKUP_PROFILE_KEY] == null) {
-      showToast('Could not read your progress.');
-      return;
-    }
-    const text = serializeBackup(backup);
-    const shared = await shareBackupFile(text);
-    if (shared === 'shared' || shared === 'cancelled') return;
-    if (await copyBackupText(text)) {
-      showToast('Backup copied. Paste it somewhere safe.');
-      return;
-    }
-    showBackupCopyDialog(text);
-  } catch {
-    showToast('Could not export your progress.');
-  }
-}
